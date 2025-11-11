@@ -17,19 +17,19 @@ const (
 )
 
 type Task struct {
-	Id        int
-	Name      string
-	Status    Status
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	// Id int // Id should not be unique, it should be keep changing
+	// as we modify task list
+	Title     string    `json:"title"`
+	Status    Status    `json:"status"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type List []Task
 
 func (l *List) Add(task string) {
 	t := Task{
-		Id:        len(*l) + 1,
-		Name:      task,
+		Title:     task,
 		Status:    StatusTodo,
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Time{},
@@ -43,7 +43,8 @@ func (l *List) Update(i int, task string) error {
 	if err != nil {
 		return err
 	}
-	ls[i-1].Name = task
+	ls[i-1].Title = task
+	ls[i-1].UpdatedAt = time.Now()
 	return nil
 }
 
@@ -127,9 +128,9 @@ func (l *List) String() string {
 	return formated
 }
 
-func (l *List) ListTasks(status Status) ([]Task, error) {
-	if status < 0 || status > 2 {
-		return nil, fmt.Errorf("Invalid status code %v", status)
+func (l *List) ListTasks(status Status) []Task {
+	if status < 0 || status > 3 {
+		return *l
 	}
 	var taskList []Task
 	// Iterating over the list of tasks
@@ -138,7 +139,7 @@ func (l *List) ListTasks(status Status) ([]Task, error) {
 			taskList = append(taskList, t) // Append pointer to the task
 		}
 	}
-	return taskList, nil
+	return taskList
 }
 
 func (t *Task) FormatTask(index int, status, verbose bool) string {
@@ -156,5 +157,5 @@ func (t *Task) FormatTask(index int, status, verbose bool) string {
 			statusInfo = " "
 		}
 	}
-	return fmt.Sprintf("%s %d: %s%v", statusInfo, index+1, t.Name, timeInfo)
+	return fmt.Sprintf("%s %d: %s%v\n", statusInfo, index+1, t.Title, timeInfo)
 }

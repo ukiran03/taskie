@@ -10,8 +10,8 @@ func TestAdd(t *testing.T) {
 	l := taskie.List{}
 	taskName := "New Task"
 	l.Add(taskName)
-	if l[0].Name != taskName {
-		t.Errorf("Expected %q, got %q instead.", taskName, l[0].Name)
+	if l[0].Title != taskName {
+		t.Errorf("Expected %q, got %q instead.", taskName, l[0].Title)
 	}
 }
 
@@ -19,8 +19,8 @@ func TestMarkDone(t *testing.T) {
 	l := taskie.List{}
 	taskName := "New Task"
 	l.Add(taskName)
-	if l[0].Name != taskName {
-		t.Errorf("Expected %q, got %q instead.", taskName, l[0].Name)
+	if l[0].Title != taskName {
+		t.Errorf("Expected %q, got %q instead.", taskName, l[0].Title)
 	}
 	if l[0].Status == taskie.StatusDone {
 		t.Errorf("New task should not be Done")
@@ -35,8 +35,8 @@ func TestMarkProgress(t *testing.T) {
 	l := taskie.List{}
 	taskName := "New Task"
 	l.Add(taskName)
-	if l[0].Name != taskName {
-		t.Errorf("Expected %q, got %q instead.", taskName, l[0].Name)
+	if l[0].Title != taskName {
+		t.Errorf("Expected %q, got %q instead.", taskName, l[0].Title)
 	}
 	if l[0].Status == taskie.StatusInProgress {
 		t.Errorf("New task should not be InProgress")
@@ -51,8 +51,8 @@ func TestMarkTodo(t *testing.T) {
 	l := taskie.List{}
 	taskName := "New Task"
 	l.Add(taskName)
-	if l[0].Name != taskName {
-		t.Errorf("Expected %q, got %q instead.", taskName, l[0].Name)
+	if l[0].Title != taskName {
+		t.Errorf("Expected %q, got %q instead.", taskName, l[0].Title)
 	}
 	l.MarkDone(1)
 	if l[0].Status != taskie.StatusDone {
@@ -74,16 +74,16 @@ func TestDelete(t *testing.T) {
 	for _, v := range tasks {
 		l.Add(v)
 	}
-	if l[0].Name != tasks[0] {
-		t.Errorf("Expected %q, got %q instead", tasks[0], l[0].Name)
+	if l[0].Title != tasks[0] {
+		t.Errorf("Expected %q, got %q instead", tasks[0], l[0].Title)
 	}
 
 	l.Delete(2)
 	if len(l) != 2 {
 		t.Errorf("Expected list lenthg %d, got %d instead", 2, len(l))
 	}
-	if l[1].Name != tasks[2] {
-		t.Errorf("Expected %q, got %q instead.", tasks[2], l[1].Name)
+	if l[1].Title != tasks[2] {
+		t.Errorf("Expected %q, got %q instead.", tasks[2], l[1].Title)
 	}
 }
 
@@ -103,10 +103,10 @@ func TestTaskFilterByStatus(t *testing.T) {
 	l.MarkProgress(2)
 
 	var resultTasks taskie.List
-	resultTasks, _ = l.ListTasks(taskie.StatusDone)
+	resultTasks = l.ListTasks(taskie.StatusDone)
 	result := resultTasks.String()
 
-	expected := "X 1: New task 1"
+	expected := "X 1: New task 1\n"
 	if expected != result {
 		t.Errorf("Expected %q,\ngot %q", expected, result)
 	}
@@ -118,8 +118,8 @@ func TestSaveGet(t *testing.T) {
 	taskName := "New Task"
 
 	l1.Add(taskName)
-	if l1[0].Name != taskName {
-		t.Errorf("Expected %q, got %q instead.", taskName, l1[0].Name)
+	if l1[0].Title != taskName {
+		t.Errorf("Expected %q, got %q instead.", taskName, l1[0].Title)
 	}
 
 	file, err := os.CreateTemp("", "")
@@ -134,8 +134,8 @@ func TestSaveGet(t *testing.T) {
 	if err := l2.Get(file.Name()); err != nil {
 		t.Fatalf("Error getting list from file: %s", err)
 	}
-	if l1[0].Name != l2[0].Name {
-		t.Errorf("Task %q should match %q task", l1[0].Name, l2[0].Name)
+	if l1[0].Title != l2[0].Title {
+		t.Errorf("Task %q should match %q task", l1[0].Title, l2[0].Title)
 	}
 }
 
