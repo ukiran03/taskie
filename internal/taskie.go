@@ -1,0 +1,122 @@
+package taskie
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"time"
+)
+
+type Status int
+
+const (
+	StatusTodo Status = iota
+	StatusInProgress
+	StatusDone
+)
+
+var NextID = -1 // for zero-based indexing
+
+type Task struct {
+	Id        int
+	Name      string
+	Status    Status
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type List []Task
+
+func (l *List) Add(task string) {
+	t := Task{
+		Id:        NextID + 1,
+		Name:      task,
+		Status:    StatusTodo,
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Time{},
+	}
+	*l = append(*l, t)
+}
+
+func (l *List) Update(i int, task string) error {
+	ls := *l
+	err := l.CheckExist(i)
+	if err != nil {
+		return err
+	}
+	ls[i-1].Name = task
+	return nil
+}
+
+func (l *List) Delete(i int) error {
+	ls := *l
+	err := l.CheckExist(i)
+	if err != nil {
+		return err
+	}
+	*l = append(ls[:i-1], ls[i:]...)
+	return nil
+}
+
+func (l *List) MarkDone(i int) error {
+	ls := *l
+	err := l.CheckExist(i)
+	if err != nil {
+		return err
+	}
+	ls[i-1].Status = StatusDone
+	ls[i-1].UpdatedAt = time.Now()
+	return nil
+}
+
+func (l *List) MarkTodo(i int) error {
+	ls := *l
+	err := l.CheckExist(i)
+	if err != nil {
+		return err
+	}
+	ls[i-1].Status = StatusTodo
+	ls[i-1].UpdatedAt = time.Now()
+	return nil
+}
+
+func (l *List) MarkProgress(i int) error {
+	ls := *l
+	err := l.CheckExist(i)
+	if err != nil {
+		return err
+	}
+	ls[i-1].Status = StatusInProgress
+	ls[i-1].UpdatedAt = time.Now()
+	return nil
+}
+
+func (l *List) CheckExist(i int) error {
+	if i <= 0 || i > len(*l) {
+		return fmt.Errorf("Task %d does not exist", i)
+	}
+	return nil
+}
+
+func (l *List) Save(filename string) error {
+	data, err := json.Marshal(l)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filename, data, 0644)
+}
+
+func (l *List) Get(filename string) error {
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	if len(data) == 0 {
+		return nil
+	}
+	return json.Unmarshal(data, l)
+}
