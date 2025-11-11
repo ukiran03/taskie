@@ -72,12 +72,12 @@ func init() {
 
 func handleMark(l *taskie.List, args []string) {
 	if len(args) < 2 {
-		graceExit(fmt.Errorf(commands["mark"].Usage))
+		graceExit(fmt.Errorf("Usage: %s", commands["mark"].Usage))
 	}
 	cmdArg := args[0]
 	index, err := strconv.Atoi(args[1])
 	if err != nil {
-		graceExit(fmt.Errorf(commands["mark"].Usage))
+		graceExit(err)
 	}
 	switch cmdArg {
 	case "done":
@@ -102,11 +102,11 @@ func handleAdd(l *taskie.List, args []string) {
 
 func handleUpdate(l *taskie.List, args []string) {
 	if len(args) < 2 {
-		graceExit(fmt.Errorf(commands["update"].Usage))
+		graceExit(fmt.Errorf("Usage: %s", commands["update"].Usage))
 	}
 	index, err := strconv.Atoi(args[0])
 	if err != nil {
-		graceExit(fmt.Errorf(commands["update"].Usage))
+		graceExit(fmt.Errorf("Usage: %s", commands["update"].Usage))
 	}
 	taskName := args[1]
 
@@ -119,7 +119,7 @@ func handleUpdate(l *taskie.List, args []string) {
 
 func handleDelete(l *taskie.List, args []string) {
 	if len(args) != 1 {
-		graceExit(fmt.Errorf(commands["delete"].Usage))
+		graceExit(fmt.Errorf("Usage: %s", commands["delete"].Usage))
 	}
 	index, err := strconv.Atoi(args[0])
 	graceExit(err)
