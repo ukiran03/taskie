@@ -1,3 +1,0 @@
-* Project tasks to complete
-- write tests for cli/main_test.go
-- write web interface

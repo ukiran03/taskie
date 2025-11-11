@@ -1,0 +1,44 @@
+* Taskie
+*taskie* is simple task-tracker/todo cli application, inspired from [[https://roadmap.sh/projects/task-tracker][task-tracker]]
+
+** Showcase
+
+** Features
+#+begin_src sh
+
+# Add Tasks
+taskie add "New task 1"         # or
+echo "Some task" | taskie add
+
+# Update tasks
+taskie update 1 "New task 1 Updated"
+
+# Delete task
+taskie delete 2                 # delete "Some task"
+
+# Marking tasks as todo, done, progress
+taskie mark progress 1          # sign "-"
+taskie mark todo 2              # sign " "
+taskie mark done 1              # sign "X"
+
+# Listing tasks
+taskie list                     # list all tasks
+taskie list todo                # list pending/todo tasks
+taskie list done                # list done tasks
+taskie list progress            # list in-progress tasks
+
+#+end_src
+
+** Install
+#+begin_src sh
+
+git clone https://github.com/ukiran03/taskie.git
+cd taskie
+
+go build -o taskie ./cmd/cli
+./taskie -h                     # or move it to $PATH
+
+#+end_src
+
+* Plans
+- write a simple web interface
