@@ -87,6 +87,31 @@ func TestDelete(t *testing.T) {
 	}
 }
 
+// ListTasks
+func TestTaskFilterByStatus(t *testing.T) {
+	l := taskie.List{}
+	tasks := []string{
+		"New task 1",
+		"New task 2",
+		"New task 3",
+		"New task 4",
+	}
+	for _, v := range tasks {
+		l.Add(v)
+	}
+	l.MarkDone(1)
+	l.MarkProgress(2)
+
+	var resultTasks taskie.List
+	resultTasks, _ = l.ListTasks(taskie.StatusDone)
+	result := resultTasks.String()
+
+	expected := "X 1: New task 1"
+	if expected != result {
+		t.Errorf("Expected %q,\ngot %q", expected, result)
+	}
+}
+
 func TestSaveGet(t *testing.T) {
 	l1 := taskie.List{}
 	l2 := taskie.List{}

@@ -16,8 +16,6 @@ const (
 	StatusDone
 )
 
-var NextID = -1 // for zero-based indexing
-
 type Task struct {
 	Id        int
 	Name      string
@@ -30,7 +28,7 @@ type List []Task
 
 func (l *List) Add(task string) {
 	t := Task{
-		Id:        NextID + 1,
+		Id:        len(*l) + 1,
 		Name:      task,
 		Status:    StatusTodo,
 		CreatedAt: time.Now(),
@@ -119,4 +117,44 @@ func (l *List) Get(filename string) error {
 		return nil
 	}
 	return json.Unmarshal(data, l)
+}
+
+func (l *List) String() string {
+	var formated string
+	for i, t := range *l {
+		formated += t.FormatTask(i, true, false)
+	}
+	return formated
+}
+
+func (l *List) ListTasks(status Status) ([]Task, error) {
+	if status < 0 || status > 2 {
+		return nil, fmt.Errorf("Invalid status code %v", status)
+	}
+	var taskList []Task
+	// Iterating over the list of tasks
+	for _, t := range *l {
+		if t.Status == status {
+			taskList = append(taskList, t) // Append pointer to the task
+		}
+	}
+	return taskList, nil
+}
+
+func (t *Task) FormatTask(index int, status, verbose bool) string {
+	var timeInfo, statusInfo string
+	if verbose {
+		timeInfo = " (" + t.CreatedAt.Format(time.ANSIC) + ")"
+	}
+	if status {
+		switch t.Status {
+		case StatusDone:
+			statusInfo = "X"
+		case StatusInProgress:
+			statusInfo = "-"
+		case StatusTodo:
+			statusInfo = " "
+		}
+	}
+	return fmt.Sprintf("%s %d: %s%v", statusInfo, index+1, t.Name, timeInfo)
 }
